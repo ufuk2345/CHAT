@@ -1,0 +1,608 @@
+<Window x:Class="AtolyeChat.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AtolyeChat"
+        Title="CHAT"
+        Height="820" Width="1150"
+        MinHeight="620" MinWidth="1000"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        Background="{DynamicResource {x:Static local:ChatTheme.WindowBg}}">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="LeftTextBrush" Color="{Binding Source={x:Static local:ChatTheme.Text}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="LeftDimBrush" Color="{Binding Source={x:Static local:ChatTheme.TextDim}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="LeftMutedBrush" Color="{Binding Source={x:Static local:ChatTheme.TextMuted}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="TextMutedBrush" Color="{Binding Source={x:Static local:ChatTheme.TextMuted}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="BgHoverBrush" Color="{Binding Source={x:Static local:ChatTheme.TextMuted}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="BgActiveRoomBrush" Color="{Binding Source={x:Static local:ChatTheme.BgActiveRoomBrush}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="LeftItemBrush" Color="Transparent"/>
+        <SolidColorBrush x:Key="LeftItemHoverBrush" Color="{Binding Source={x:Static local:ChatTheme.TextMuted}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="LeftItemSelectedBrush" Color="{Binding Source={x:Static local:ChatTheme.AccentBrush}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="AccentBrushRes" Color="{Binding Source={x:Static local:ChatTheme.AccentBrush}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="TabBgBrush" Color="{Binding Source={x:Static local:ChatTheme.PanelBg}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="TabSelectedBgBrush" Color="{Binding Source={x:Static local:ChatTheme.CardBg}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="TabFgBrush" Color="{Binding Source={x:Static local:ChatTheme.TextMuted}, Path=Color, Mode=OneWay}"/>
+        <SolidColorBrush x:Key="TabSelectedFgBrush" Color="{Binding Source={x:Static local:ChatTheme.Text}, Path=Color, Mode=OneWay}"/>
+
+    <!-- MODERN SCROLLBAR: ince, yuvarlatılmış, ok butonsuz, temaya uygun.
+         Dikey çubuk mesaj alanı boyunca tüm yüksekliği kapar; Thumb sürüklemesi
+         (DragDelta / hit-test) ve fare tekerleği normal yönde çalışır
+         (PART_Track IsDirectionReversed = False). -->
+    <Style TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Width" Value="7"/>
+        <Setter Property="MinWidth" Value="7"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True"
+                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            <!-- Ok butonları tamamen kaldırıldı (hiçbir hit-test/layout katkısı yok). -->
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.LineUpCommand"
+                                              Background="Transparent" BorderThickness="0"
+                                              Focusable="False" IsTabStop="False"
+                                              Visibility="Collapsed"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.LineDownCommand"
+                                              Background="Transparent" BorderThickness="0"
+                                              Focusable="False" IsTabStop="False"
+                                              Visibility="Collapsed"/>
+                            </Track.IncreaseRepeatButton>
+                            <!-- Yuvarlatılmış, ince thumb; hover/drag'de rengi koyunur. -->
+                            <Track.Thumb>
+                                <Thumb Background="{DynamicResource ModernScrollThumbBrush}"
+                                       BorderThickness="0"
+                                       SnapsToDevicePixels="True"
+                                       Cursor="Arrow">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border x:Name="ThumbBorder"
+                                                    Background="{TemplateBinding Background}"
+                                                    CornerRadius="3.5"
+                                                    SnapsToDevicePixels="True"/>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ThumbBorder" Property="Background"
+                                                            Value="{DynamicResource ModernScrollThumbHoverBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="ThumbBorder" Property="Background"
+                                                            Value="{DynamicResource ModernScrollThumbHoverBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Width" Value="7"/>
+                <Setter Property="MinWidth" Value="7"/>
+                <Setter Property="MaxWidth" Value="7"/>
+            </Trigger>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Height" Value="7"/>
+                <Setter Property="MinHeight" Value="7"/>
+                <Setter Property="MaxHeight" Value="7"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Yatay ScrollBar için aynı modern stil (7px yüksek, ok butonsuz). -->
+    <Style x:Key="HorizontalScrollBarStyle" TargetType="ScrollBar" BasedOn="{StaticResource {x:Type ScrollBar}}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True"
+                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            <!-- Ok butonları tamamen kaldırıldı. -->
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.LineLeftCommand"
+                                              Background="Transparent" BorderThickness="0"
+                                              Focusable="False" IsTabStop="False"
+                                              Visibility="Collapsed"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.LineRightCommand"
+                                              Background="Transparent" BorderThickness="0"
+                                              Focusable="False" IsTabStop="False"
+                                              Visibility="Collapsed"/>
+                            </Track.IncreaseRepeatButton>
+                            <!-- Yuvarlatılmış, ince thumb; hover/drag'de rengi koyunur. -->
+                            <Track.Thumb>
+                                <Thumb Background="{DynamicResource ModernScrollThumbBrush}"
+                                       BorderThickness="0"
+                                       SnapsToDevicePixels="True"
+                                       Cursor="Arrow">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border x:Name="ThumbBorder"
+                                                    Background="{TemplateBinding Background}"
+                                                    CornerRadius="3.5"
+                                                    SnapsToDevicePixels="True"/>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ThumbBorder" Property="Background"
+                                                            Value="{DynamicResource ModernScrollThumbHoverBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="ThumbBorder" Property="Background"
+                                                            Value="{DynamicResource ModernScrollThumbHoverBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</Window.Resources>
+
+    <Grid x:Name="WindowLayer">
+    <Grid x:Name="Workspace">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- SOL PANEL -->
+        <Grid Grid.Column="0">
+            <Border x:Name="LeftPanelBorder" Background="Transparent">
+                <Grid>
+                    <Border x:Name="LeftPanelBg" Background="{x:Static local:ChatTheme.PanelBg}"/>
+                    <Border x:Name="LeftPanelSoftTopGlow"
+                            Background="{x:Static local:ChatTheme.SoftTopGlowBrush}"
+                            IsHitTestVisible="False"
+                            Visibility="Visible"/>
+                    <Border x:Name="DiscordGeceGlowLeft"
+                            Background="Transparent"
+                            IsHitTestVisible="False"
+                            Visibility="Collapsed"/>
+                    <DockPanel Margin="14,16,14,14" SizeChanged="Sidebar_SizeChanged">
+
+                <!-- EN ALT: KOMPAKT KULLANICI / DURUM ALANI -->
+                <Grid x:Name="ProfileCardHost" DockPanel.Dock="Bottom" Margin="0,12,0,0"
+                      UseLayoutRounding="True" SnapsToDevicePixels="True">
+                    <Border x:Name="UserBarGlow" CornerRadius="12"
+                            Background="{x:Static local:ChatTheme.CardBg}" IsHitTestVisible="False"/>
+                    <Border x:Name="UserBar"
+                        CornerRadius="12"
+                        Padding="10"
+                        TextOptions.TextFormattingMode="Display"
+                        TextOptions.TextRenderingMode="ClearType"
+                        BorderThickness="1"
+                        Background="{x:Static local:ChatTheme.CardBg}"
+                        BorderBrush="{x:Static local:ChatTheme.Border}">
+                    <StackPanel>
+                        <Border x:Name="CardCover" Height="110" Margin="-8,-7,-8,-61"
+                                RenderOptions.BitmapScalingMode="HighQuality"
+                                CornerRadius="11" Visibility="Collapsed" IsHitTestVisible="False">
+                            <Border.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="White" Offset="0.28"/>
+                                    <GradientStop Color="#D9FFFFFF" Offset="0.40"/>
+                                    <GradientStop Color="#68FFFFFF" Offset="0.55"/>
+                                    <GradientStop Color="#40FFFFFF" Offset="0.73"/>
+                                    <GradientStop Color="#1AFFFFFF" Offset="0.90"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.OpacityMask>
+                        </Border>
+                        <DockPanel>
+                            <Border x:Name="UserAvatarFrame" CornerRadius="19"
+                                    DockPanel.Dock="Left"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center">
+                            <Border x:Name="UserAvatar" Width="32" Height="32" CornerRadius="16"
+                                    Background="{x:Static local:ChatTheme.AccentBrush}">
+                                <TextBlock x:Name="UserInitial"
+                                           Text="?"
+                                           Foreground="White"
+                                           FontSize="15" FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                            </Border>
+
+                            <StackPanel DockPanel.Dock="Right"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+                                <Button x:Name="SoundBtn"
+                                        Content="🔔"
+                                        ToolTip="Bildirimleri aç / kapat"
+                                        Width="28" Height="28" FontSize="14" FontFamily="Segoe UI Emoji, Segoe UI"
+                                        Margin="3,0,0,0"
+                                        Padding="0"
+                                        BorderThickness="1"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Click="SoundBtn_Click"/>
+                                <Button x:Name="ChangeNameBtn"
+                                        Content="✏️"
+                                        ToolTip="İsmi değiştir"
+                                        Width="28" Height="28" FontSize="14" FontFamily="Segoe UI Emoji, Segoe UI"
+                                        Margin="3,0,0,0"
+                                        Padding="0"
+                                        BorderThickness="1"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Click="ChangeName_Click"/>
+                                <Button x:Name="AdminBtn"
+                                        Content="🛡️"
+                                        ToolTip="Yönetici girişi (Ctrl+Alt+Y)"
+                                        Width="28" Height="28" FontSize="14" FontFamily="Segoe UI Emoji, Segoe UI"
+                                        Margin="3,0,0,0"
+                                        Padding="0"
+                                        BorderThickness="1"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Click="AdminBtn_Click"/>
+                            </StackPanel>
+
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="CurrentUserText"
+                                               Text="Kullanıcı"
+                                               Foreground="{x:Static local:ChatTheme.Text}"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxWidth="70"
+                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                               VerticalAlignment="Center"/>
+                                <Border x:Name="UserBadge" HorizontalAlignment="Left"
+                                            CornerRadius="5"
+                                            Padding="6,1"
+                                            Margin="0,1,3,0"
+                                            VerticalAlignment="Center"
+                                            Visibility="Collapsed">
+                                        <TextBlock x:Name="UserBadgeText"
+                                                   FontSize="9"
+                                                   FontWeight="Bold"/>
+                                    </Border>
+                                <TextBlock x:Name="UserStatusText"
+                                           Text="Çevrimiçi"
+                                           Foreground="{DynamicResource LeftMutedBrush}"
+                                           FontSize="12"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxWidth="160"
+                                           HorizontalAlignment="Left"
+                                           Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- Ayırıcı -->
+                        <Border Height="1"
+                                Margin="0,8,0,0"
+                                Background="{DynamicResource SurfaceBorderBrush}"/>
+
+                        <!-- Ağ durumu -->
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <TextBlock x:Name="NetworkDot" Text="●"
+                                       Foreground="{DynamicResource RoomMemberOnlineBrush}"
+                                       FontSize="12"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,6,0"/>
+                            <TextBlock x:Name="NetworkLabel" Text="Yerel ağ modu"
+                                       Foreground="{DynamicResource LeftTextBrush}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatusHintText"
+                                       Text="• İnternet gerekmez"
+                                       Foreground="{DynamicResource LeftMutedBrush}"
+                                       FontSize="11"
+                                       VerticalAlignment="Center"
+                                       Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    </Border>
+                </Grid>
+
+                <ScrollViewer x:Name="BroadcastScroller" DockPanel.Dock="Bottom" MaxHeight="226" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel x:Name="BroadcastCards"/>
+                </ScrollViewer>
+
+                <!-- ÜST: UYGULAMA VE KANALLAR -->
+                <StackPanel x:Name="LeftTopStack" DockPanel.Dock="Top">
+                    <DockPanel>
+                        <Button x:Name="ChatPreferencesButton" DockPanel.Dock="Right" Width="32" Height="32"
+                                VerticalAlignment="Center" ToolTip="Ayarlar" AutomationProperties.Name="Ayarlar"
+                                Background="{DynamicResource LeftItemHoverBrush}" BorderThickness="0" Padding="0"
+                                Cursor="Hand" Click="OpenConversationPreferences">
+                            <Path Data="M2,5 H6 M10,5 H22 M2,12 H14 M18,12 H22 M2,19 H8 M12,19 H22 M6,5 A2,2 0 1 0 10,5 A2,2 0 1 0 6,5 M14,12 A2,2 0 1 0 18,12 A2,2 0 1 0 14,12 M8,19 A2,2 0 1 0 12,19 A2,2 0 1 0 8,19"
+                                  Width="17" Height="17" Stretch="Uniform" Stroke="{DynamicResource LeftTextBrush}"
+                                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+                        <ContentControl x:Name="TopModeSlot" DockPanel.Dock="Right" Width="70" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <Button x:Name="DirectMessagesButton" Click="OpenDirectMessages" Cursor="Hand"
+                                ToolTip="Özel mesajlar" AutomationProperties.Name="Özel mesajlar"
+                                HorizontalAlignment="Left" Padding="0" BorderThickness="0" Background="Transparent">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="LogoSurface" Background="Transparent" CornerRadius="9">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="LogoSurface" Property="Background" Value="{DynamicResource LeftItemHoverBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        <Grid VerticalAlignment="Center">
+                            <Border HorizontalAlignment="Left" Width="30" Height="30" CornerRadius="9" Background="{DynamicResource AccentBrushRes}" Margin="2,0,9,0">
+                                <Path Data="M3,3 H21 V16 H11 L6,21 V16 H3 Z M7,9 H8 M11,9 H12 M15,9 H16"
+                                      Width="19" Height="19" Stretch="Uniform" Stroke="{DynamicResource AccentForegroundBrush}"
+                                      StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Border>
+                            <TextBlock x:Name="AppTitleText" Margin="40,0,0,0" Text="CHAT" Foreground="{DynamicResource LeftTextBrush}"
+                                       FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Border x:Name="DirectUnreadBadge" Visibility="Collapsed" VerticalAlignment="Bottom" HorizontalAlignment="Left"
+                                    CornerRadius="10" MinWidth="20" Height="20" Margin="12,0,0,-6" Padding="5,0"
+                                    Background="{DynamicResource DirectUnreadBackground}">
+                                <TextBlock x:Name="DirectUnreadText" FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource DirectUnreadForeground}"/>
+                            </Border>
+                        </Grid>
+                        </Button>
+
+                    </DockPanel>
+                    <TextBlock x:Name="NetworkStatusText" Text="Yerel ağ"
+                               Foreground="{DynamicResource LeftDimBrush}"
+                               FontSize="11"
+                               Margin="3,6,0,14"/>
+
+                    <Button x:Name="DirectShortcut" Height="34" Margin="0,0,0,8" Click="OpenDirectMessages"
+                            Cursor="Hand" HorizontalContentAlignment="Left" BorderThickness="0" Padding="10,0"
+                            Background="{DynamicResource LeftItemHoverBrush}" Foreground="{DynamicResource LeftTextBrush}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M3,4 H21 V16 H10 L5,20 V16 H3 Z M7,10 H8 M11,10 H12 M15,10 H16"
+                                  Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource LeftTextBrush}"
+                                  StrokeLineJoin="Round" StrokeThickness="1.5" VerticalAlignment="Center"/>
+                            <TextBlock Text="Özel mesajlar" FontWeight="SemiBold" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <!-- ODALAR BAŞLIĞI -->
+                    <Grid x:Name="RoomsHeading" Margin="2,8,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="ODALAR"
+                                   Grid.Column="0"
+                                   Foreground="{DynamicResource LeftDimBrush}"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="CreateRoomButton"
+                                Grid.Column="1"
+                                Content="+"
+                                ToolTip="Oda Oluştur"
+                                Width="24" Height="24"
+                                FontSize="18"
+                                Padding="0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                Foreground="{DynamicResource TextMutedBrush}"
+                                FocusVisualStyle="{x:Null}"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Margin="4,0,0,0"
+                                Click="CreateRoomButton_Click"/>
+                    </Grid>
+
+                    <!-- Genel Sohbet kanalı -->
+                    <Border x:Name="GeneralChatCard"
+                            Height="34"
+                            Padding="8,0"
+                            CornerRadius="8"
+                            Margin="8,2"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="GeneralChatCard_Click">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource BgHoverBrush}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <Border x:Name="GeneralChatAccent" Width="3" Height="18" CornerRadius="2"
+                                    Background="{DynamicResource AccentBrushRes}" HorizontalAlignment="Left"
+                                    Margin="-8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="#"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           FontSize="16"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,8,0"/>
+                                <TextBlock Text="Genel Sohbet"
+                                           Foreground="{DynamicResource LeftTextBrush}"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <ContentControl x:Name="RoomsHost" IsTabStop="False" Visibility="Collapsed"/>
+                </StackPanel>
+                <ScrollViewer x:Name="RoomScroller" DockPanel.Dock="Top" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" CanContentScroll="False"/>
+                <DockPanel x:Name="DirectSidebar" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,8,0,0"
+                           SizeChanged="DirectSidebar_SizeChanged">
+                    <DockPanel DockPanel.Dock="Top" Margin="2,0,0,8">
+                        <Button x:Name="BackToRoomsButton" ToolTip="Odalara dön" AutomationProperties.Name="Odalara dön"
+                                Width="30" Height="30" Margin="0,0,9,0" Padding="0" Cursor="Hand"
+                                Click="BackToRooms" Background="{DynamicResource LeftItemHoverBrush}" BorderThickness="0">
+                            <Path Data="M11,4 L3,12 L11,20 M3,12 H21" Width="15" Height="15" Stretch="Uniform"
+                                  StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" Stroke="{DynamicResource LeftTextBrush}"/>
+                        </Button>
+                        <TextBlock Text="ÖZEL MESAJLAR" FontWeight="Bold" FontSize="11"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource LeftDimBrush}"/>
+                    </DockPanel>
+                    <!-- Özel mesaj başlatılabilen çevrimiçi kişiler -->
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                        <DockPanel LastChildFill="True" Margin="4,0,4,8">
+                            <Button x:Name="ActiveUsersToggleBtn"
+                                    Content="▾"
+                                    DockPanel.Dock="Left"
+                                    Width="24"
+                                    Height="24"
+                                    Padding="0"
+                                    Margin="0,0,6,0"
+                                    FontSize="12"
+                                    Background="Transparent"
+                                    Foreground="{Binding Foreground, ElementName=ActiveUsersTitleText}"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    VerticalAlignment="Center"
+                                    Click="ActiveUsersToggleBtn_Click" />
+                            <TextBlock x:Name="ActiveUsersTitleText"
+                                       Text="ÇEVRİMİÇİ (0)"
+                                       FontSize="11.5"
+                                       FontWeight="Bold"
+                                       Foreground="{x:Static local:ChatTheme.TextMuted}"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+
+                        <Border x:Name="ActiveUsersContainer"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="4"
+                                MaxHeight="202">
+                            <Grid>
+                            <TextBlock x:Name="NoOnlinePeers" Text="Şu an çevrimiçi kimse yok."
+                                       FontSize="12" Margin="6,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource LeftMutedBrush}"/>
+                            <ListBox x:Name="UsersList"
+                                     Visibility="Visible"
+                                     VirtualizingStackPanel.IsVirtualizing="False"
+                                     ScrollViewer.CanContentScroll="False"
+                                     PreviewMouseWheel="OnlineUsersWheel"
+                                     PreviewMouseDown="OnlineUsersMouseDown"
+                                     PreviewKeyDown="StopOnlineWheel"
+                                     Unloaded="StopOnlineWheel"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Foreground="{DynamicResource LeftTextBrush}"
+                                     FontSize="13"
+                                     PreviewMouseLeftButtonDown="UsersList_OpenChat"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <!-- Aktif kişilerde isim solunda solda boşluksuz, net ortalanmış yeşil durum topu. -->
+                                        <Setter Property="Height" Value="36"/>
+                                        <Setter Property="Padding" Value="2,4"/>
+                                        <Setter Property="ToolTip" Value="{Binding DisplayText}"/>
+                                        <Setter Property="Margin" Value="0,1"/>
+                                        <Setter Property="Background" Value="{DynamicResource LeftItemBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource LeftTextBrush}"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="Cursor" Value="Hand"/>
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource LeftItemHoverBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource LeftItemSelectedBrush}"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,1">
+                                            <Grid Width="26" Height="26" DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                <Border CornerRadius="13" Background="{Binding AvatarBrush}">
+                                                    <TextBlock Text="{Binding Initial}" Foreground="{Binding AvatarTextBrush}"
+                                                               FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <Ellipse Width="10" Height="10" Fill="{DynamicResource RoomMemberOnlineBrush}"
+                                                         Stroke="{DynamicResource SurfaceBorderBrush}" StrokeThickness="1.5"
+                                                         HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                                            </Grid>
+                                            <TextBlock Text="{Binding DisplayText}"
+                                                       Foreground="{Binding NameBrush}"
+                                                       MinWidth="65"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock DockPanel.Dock="Top" Text="KONUŞMALAR" Margin="7,0,0,6"
+                               FontSize="11" FontWeight="Bold" Foreground="{DynamicResource LeftDimBrush}"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="DirectRows"/>
+                    </ScrollViewer>
+                </DockPanel>
+
+            </DockPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+        <!-- SAĞ SOHBET ALANI (ÜST SEKME ŞERİDİ GİZLİ) -->
+        <Grid Grid.Column="1">
+            <Border x:Name="ChatBgRight" Background="{x:Static local:ChatTheme.WindowBg}"/>
+            <Border x:Name="ChatSoftTopGlow"
+                    Background="{x:Static local:ChatTheme.SoftTopGlowBrush}"
+                    IsHitTestVisible="False"
+                    Visibility="Visible"/>
+            <Border x:Name="DiscordGeceGlowChat"
+                    Background="Transparent"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed"/>
+            <TabControl x:Name="ChatTabs"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Padding="0">
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter ContentSource="SelectedContent"/>
+                    </Border>
+                </ControlTemplate>
+            </TabControl.Template>
+        </TabControl>
+        </Grid>
+    </Grid>
+    <Grid x:Name="SettingsLayer" Visibility="Collapsed" Panel.ZIndex="90"
+          KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"/>
+    </Grid>
+</Window>

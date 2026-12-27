@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>CHAT</AssemblyName>
+
+    <!-- ==== USB / taşınabilir yayın ayarları ====
+         dotnet publish -c Release -r win-x64  ->  self-contained, tek dosya,
+         .NET kurulu olmayan bilgisayarda da çalışır. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <!-- WPF'te PublishTrimmed KULLANILMAZ (XAML reflection ile kırılır). -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <DefineConstants>$(DefineConstants);APP_CHAT</DefineConstants>
+
+    <!-- ==== Uygulama simgesi ==== -->
+    <ApplicationIcon>CHAT.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <EmbeddedResource Include="admin.verifier" Condition="Exists('admin.verifier')" LogicalName="CHAT.AdminVerifier" />
+    <Content Include="CHAT.ico" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="assets\banners\*.gif;assets\banners\*.webp" LogicalName="Covers.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
